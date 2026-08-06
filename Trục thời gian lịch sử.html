@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sổ Tay Tương Tác: Trục Thời Gian Lịch Sử Việt Nam</title>
+    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=DLvr9g75hvx6CER-sqIYJQW7Vffb-YQuYFTTzVTj5U5-1pSk-kzwxlWjP0FVxJBoFR7bNCxkwKl6ODdnMvhKD0Bzi7kb1PMjS1h92b5k7szGBPxqbjQS6nP8WwEc95bg" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9mcy5ydGhvbGRpbmdzLmVkdS52bi9maWxlcy8xOTIzNS9kb3dubG9hZD9kb3dubG9hZF9mcmQ9MSZpZD0xOTIzNQ"/><style>
+        /* --- ĐỊNH NGHĨA BIẾN MÀU SẮC PHONG CÁCH GIẢ CỔ --- */
+        :root {
+            --bg-parchment: #fcf8f2;     /* Màu nền giấy cuộn cổ */
+            --bg-card: #f5eedc;          /* Màu giấy thẻ chi tiết */
+            --primary-brown: #4a2c11;    /* Nâu đậm trầm của chữ và tiêu đề */
+            --secondary-brown: #8c6239;  /* Nâu ấm */
+            --accent-bronze: #b8860b;    /* Vàng đồng cổ kính */
+            --accent-bronze-dark: #8b6508;
+            --text-color: #2c1e15;       /* Chữ đen nâu dễ đọc */
+            --border-style: 2px double var(--accent-bronze);
+        }
+
+        /* --- CẤU HÌNH GIAO DIỆN CHUNG --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Georgia", "Times New Roman", Times, serif;
+            background-color: var(--bg-parchment);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: radial-gradient(rgba(184, 134, 11, 0.03) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+
+        /* --- HEADER & TIÊU ĐỀ --- */
+        header {
+            max-width: 1200px;
+            margin: 0 auto 30px auto;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: var(--border-style);
+            padding-bottom: 15px;
+            position: relative;
+        }
+
+        .header-title-area {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title-area h1 {
+            font-size: 1.8rem;
+            color: var(--primary-brown);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        .header-title-area p {
+            font-size: 0.95rem;
+            color: var(--secondary-brown);
+            font-style: italic;
+        }
+
+        /* --- NÚT ĐÓNG GÓI OFFLINE --- */
+        .btn-pack-offline {
+            background-color: var(--primary-brown);
+            color: var(--bg-parchment);
+            border: 1px solid var(--accent-bronze);
+            padding: 10px 18px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .btn-pack-offline:hover {
+            background-color: var(--secondary-brown);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-pack-offline:active {
+            transform: translateY(0);
+        }
+
+        .btn-pack-offline svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        /* --- TRỤC THỜI GIAN NGANG (TIMELINE) --- */
+        .timeline-section {
+            max-width: 1200px;
+            margin: 0 auto 30px auto;
+            width: 100%;
+            position: relative;
+            padding: 20px 0;
+        }
+
+        /* Thanh kẻ nền nối các nút */
+        .timeline-line {
+            position: absolute;
+            top: 50%;
+            left: 50px;
+            right: 50px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-bronze) 0%, var(--secondary-brown) 50%, var(--accent-bronze) 100%);
+            transform: translateY(-50%);
+            z-index: 1;
+            border-radius: 2px;
+        }
+
+        /* Container cuộn của Timeline */
+        .timeline-scroll-wrapper {
+            overflow-x: auto;
+            white-space: nowrap;
+            position: relative;
+            z-index: 2;
+            padding: 15px 10px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--secondary-brown) var(--bg-card);
+        }
+
+        /* Tùy chỉnh thanh cuộn cho Chrome/Safari */
+        .timeline-scroll-wrapper::-webkit-scrollbar {
+            height: 8px;
+        }
+        .timeline-scroll-wrapper::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: 4px;
+        }
+        .timeline-scroll-wrapper::-webkit-scrollbar-thumb {
+            background: var(--secondary-brown);
+            border-radius: 4px;
+            border: 1px solid var(--accent-bronze);
+        }
+
+        /* Khối mốc sự kiện trên timeline */
+        .timeline-item {
+            display: inline-block;
+            width: 220px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--secondary-brown);
+            border-radius: 6px;
+            margin: 0 15px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            white-space: normal;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            vertical-align: top;
+        }
+
+        .timeline-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-bronze);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .timeline-item.active {
+            border: var(--border-style);
+            background-color: #fff9eb;
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 10px 20px rgba(184, 134, 11, 0.2);
+        }
+
+        .timeline-item .item-year {
+            font-size: 0.85rem;
+            color: var(--accent-bronze-dark);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .timeline-item .item-title {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: var(--primary-brown);
+            line-height: 1.3;
+        }
+
+        /* Họa tiết trang trí của nút đang active */
+        .timeline-item.active::after {
+            content: "✦";
+            display: block;
+            color: var(--accent-bronze);
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        /* --- BẢO TÀNG THÔNG TIN CHI TIẾT --- */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            flex-grow: 1;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Bảng hiển thị thông tin thời kỳ */
+        .details-panel {
+            background-color: var(--bg-card);
+            border: var(--border-style);
+            border-radius: 8px;
+            padding: 25px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        /* Họa tiết góc cổ */
+        .corner-flourish {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-color: var(--accent-bronze);
+            border-style: solid;
+            pointer-events: none;
+        }
+        .flourish-tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+        .flourish-tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
+        .flourish-bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
+        .flourish-br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+
+        .details-title-section {
+            text-align: center;
+            border-bottom: 1px dashed var(--secondary-brown);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .details-title-section h2 {
+            font-size: 1.5rem;
+            color: var(--primary-brown);
+        }
+
+        .details-title-section .details-era {
+            font-size: 1rem;
+            color: var(--accent-bronze-dark);
+            font-weight: bold;
+        }
+
+        /* Các khối cột thông tin trong bảng */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .info-section {
+            background-color: rgba(255, 255, 255, 0.4);
+            border-left: 3px solid var(--accent-bronze);
+            padding: 12px 15px;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .info-section-title {
+            font-weight: bold;
+            color: var(--primary-brown);
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-section-title svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--accent-bronze-dark);
+        }
+
+        .info-list {
+            list-style-type: none;
+        }
+
+        .info-list li {
+            position: relative;
+            padding-left: 18px;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .info-list li::before {
+            content: "❧";
+            position: absolute;
+            left: 0;
+            color: var(--secondary-brown);
+            font-size: 0.8rem;
+        }
+
+        /* --- GHI CHÚ CỦA HỌC SINH --- */
+        .notebook-panel {
+            background-color: var(--bg-card);
+            border: 1px solid var(--secondary-brown);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            max-height: 550px;
+        }
+
+        .notebook-header {
+            font-weight: bold;
+            color: var(--primary-brown);
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--secondary-brown);
+            padding-bottom: 8px;
+        }
+
+        .notebook-header svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--primary-brown);
+        }
+
+        .notebook-panel p {
+            font-size: 0.85rem;
+            color: var(--secondary-brown);
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .notebook-textarea {
+            flex-grow: 1;
+            width: 100%;
+            background-color: #fffdf9;
+            border: 1px solid var(--secondary-brown);
+            border-radius: 4px;
+            padding: 12px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--text-color);
+            resize: none;
+            line-height: 1.5;
+            outline: none;
+            min-height: 180px;
+        }
+
+        .notebook-textarea:focus {
+            border-color: var(--accent-bronze);
+            box-shadow: 0 0 5px rgba(184, 134, 11, 0.2);
+        }
+
+        .notebook-status {
+            font-size: 0.8rem;
+            color: #2e7d32;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-style: normal;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            max-width: 1200px;
+            margin: 30px auto 0 auto;
+            width: 100%;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--secondary-brown);
+            border-top: 1px dashed var(--accent-bronze);
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CONTAINER HEADER -->
+    <header>
+        <div class="header-title-area">
+            <h1>Lịch Sử Việt Nam</h1>
+            <p>Trục Thời Gian Tương Tác &amp; Học Tập Offline</p>
+        </div>
+        
+        <!-- Nút Tải Toàn Bộ Website Offline bao gồm cả ghi chú -->
+        <button class="btn-pack-offline" id="btn-download" onclick="downloadSelf()" title="Đóng gói và tải phiên bản offline về máy tính">
+            <svg viewBox="0 0 24 24">
+                <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
+            </svg>
+            📦 Đóng Gói &amp; Tải Website Offline
+        </button>
+    </header>
+
+    <!-- TRỤC THỜI GIAN (TIMELINE CHÍNH) -->
+    <section class="timeline-section">
+        <div class="timeline-line"></div>
+        <div class="timeline-scroll-wrapper" id="timeline-container">
+            <!-- JS tự động thêm các thẻ mốc thời kỳ ở đây -->
+        </div>
+    </section>
+
+    <!-- KHU VỰC NỘI DUNG TƯƠNG TÁC -->
+    <main class="main-content">
+        
+        <!-- THÔNG TIN CHI TIẾT TRIỀU ĐẠI -->
+        <div class="details-panel">
+            <!-- Họa tiết góc -->
+            <div class="corner-flourish flourish-tl"></div>
+            <div class="corner-flourish flourish-tr"></div>
+            <div class="corner-flourish flourish-bl"></div>
+            <div class="corner-flourish flourish-br"></div>
+
+            <div class="details-title-section">
+                <h2 id="era-title">Chọn một mốc lịch sử để xem chi tiết</h2>
+                <span class="details-era" id="era-years">...</span>
+            </div>
+
+            <div class="info-grid">
+                <!-- Vua tiêu biểu -->
+                <div class="info-section">
+                    <div class="info-section-title">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
+                        </svg>
+                        Các Vua, Nhà Lãnh Đạo Tiêu Biểu
+                    </div>
+                    <ul class="info-list" id="era-leaders">
+                        <!-- Tự động kết xuất -->
+                    </ul>
+                </div>
+
+                <!-- Chiến công/Sự kiện lớn -->
+                <div class="info-section">
+                    <div class="info-section-title">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 .587l3.668 7.431 8.2 1.192-5.934 5.787 1.4 8.168L12 18.896l-7.334 3.857 1.4-8.168L.132 9.21l8.2-1.192z"/>
+                        </svg>
+                        Chiến Công &amp; Sự Kiện Lớn
+                    </div>
+                    <ul class="info-list" id="era-battles">
+                        <!-- Tự động kết xuất -->
+                    </ul>
+                </div>
+
+                <!-- Thành tựu văn hóa -->
+                <div class="info-section">
+                    <div class="info-section-title">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.22 19.58 10.57 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/>
+                        </svg>
+                        Thành Tựu Văn Hóa &amp; Xã Hội
+                    </div>
+                    <ul class="info-list" id="era-cultures">
+                        <!-- Tự động kết xuất -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SỔ TAY GHI CHÉP BÀI HỌC -->
+        <div class="notebook-panel">
+            <div class="notebook-header">
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                </svg>
+                Ghi chú của em
+            </div>
+            <p>Hệ thống tự động lưu trữ ghi chú của em. Khi đóng gói tải trang về, những ghi chép này cũng sẽ được tự động đính kèm vào mã nguồn mới của file ngoại tuyến.</p>
+            <textarea class="notebook-textarea" id="student-notes" oninput="saveNotes()" placeholder="Ghi lại kiến thức hoặc suy nghĩ của em tại đây..."></textarea>
+            <div class="notebook-status" id="save-status">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+                Đã tự động lưu vào trình duyệt!
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER CHỈ DẪN -->
+    <footer>
+        <p>© Học Lịch Sử Tương Tác Offline - Công cụ giáo dục trực quan học sinh THPT</p>
+    </footer>
+
+    <!-- KỊCH BẢN JAVASCRIPT XỬ LÝ DỮ LIỆU VÀ TÍNH NĂNG TẢI TRANG -->
+    <script>
+        // DỮ LIỆU 5 THỜI KỲ LỊCH SỬ VIỆT NAM (Dành cho cấp 3)
+        const historyData = [
+            {
+                id: "era1",
+                period: "Thời kỳ dựng nước",
+                years: "Khoảng 2879 TCN – 179 TCN",
+                leaders: [
+                    "Các thế hệ Hùng Vương (Nhà nước Văn Lang)",
+                    "Thục Phán An Dương Vương (Nhà nước Âu Lạc)"
+                ],
+                battles: [
+                    "Kháng chiến chống quân xâm lược Tần (năm 218 - 208 TCN) dưới sự lãnh đạo tài tình của Thục Phán cùng tinh thần chiến đấu quả cảm của người Tây Âu - Lạc Việt.",
+                    "Cuộc đấu tranh bảo vệ đất nước trước sự dòm ngó của Triệu Đà ở phương Nam."
+                ],
+                cultures: [
+                    "Nền văn minh lúa nước sông Hồng rực rỡ, văn hóa Đông Sơn đỉnh cao.",
+                    "Trống đồng Đông Sơn - tuyệt phẩm đúc đồng cổ và là biểu tượng tinh hoa dân tộc.",
+                    "Kỹ thuật xây dựng Thành Cổ Loa độc đáo hình xoắn ốc kết hợp chế tạo Nỏ Liên Châu bắn một lần nhiều mũi tên."
+                ]
+            },
+            {
+                id: "era2",
+                period: "Đấu tranh giành độc lập",
+                years: "Năm 938 – 1009",
+                leaders: [
+                    "Ngô Quyền (Mở ra kỷ nguyên độc lập tự chủ lâu dài)",
+                    "Đinh Tiên Hoàng (Dẹp loạn 12 sứ quân, thống nhất đất nước)",
+                    "Lê Đại Hành (Sáng lập nhà Tiền Lê)"
+                ],
+                battles: [
+                    "Chiến thắng Bạch Đằng lịch sử năm 938: Ngô Quyền sử dụng trận địa cọc gỗ tiêu diệt hoàn toàn quân Nam Hán.",
+                    "Đinh Bộ Lĩnh thống nhất giang sơn, dẹp loạn 12 sứ quân năm 967.",
+                    "Cuộc kháng chiến chống Tống lần thứ nhất (981) oanh liệt giữ vững giang sơn của vua Lê Hoàn."
+                ],
+                cultures: [
+                    "Đinh Bộ Lĩnh xưng đế (Đinh Tiên Hoàng), đặt quốc hiệu Đại Cồ Việt, khẳng định vị thế quốc gia độc lập bình đẳng với các hoàng triều phương Bắc.",
+                    "Đúc đồng tiền Thái Bình Hưng Bảo - tiền tệ tự chủ đầu tiên của dân tộc.",
+                    "Kinh đô Hoa Lư được kiến thiết kiên cố dựa vào núi đá tự nhiên."
+                ]
+            },
+            {
+                id: "era3",
+                period: "Thời kỳ hưng thịnh",
+                years: "Năm 1009 – 1527",
+                leaders: [
+                    "Lý Thái Tổ (Lý Công Uẩn - dời đô về Thăng Long)",
+                    "Trần Nhân Tông (Phật hoàng sáng lập phái Trúc Lâm Yên Tử)",
+                    "Lê Thánh Tông (Đưa Đại Việt đạt đỉnh cao thịnh trị)"
+                ],
+                battles: [
+                    "Phòng tuyến sông Như Nguyệt lẫy lừng của Lý Thường Kiệt chặn đứng quân Tống.",
+                    "Ba lần chiến thắng oanh liệt trước đế quốc Nguyên Mông hùng mạnh của quân dân nhà Trần dưới sự chỉ huy của Trần Hưng Đạo.",
+                    "Khởi nghĩa Lam Sơn kéo dài 10 năm của Lê Lợi đánh tan ách thống trị nhà Minh."
+                ],
+                cultures: [
+                    "Chiếu dời đô (1010) mở ra trang sử huy hoàng cho đất nước.",
+                    "Thành lập Quốc Tử Giám (1076) - trường đại học đầu tiên, thúc đẩy khoa cử học thuật.",
+                    "Biên soạn bộ Đại Việt Sử Ký Toàn Thư.",
+                    "Sự ra đời của Bản đồ Hồng Đức bảo vệ chủ quyền biên giới quốc gia, ban hành Luật Hồng Đức tiến bộ."
+                ]
+            },
+            {
+                id: "era4",
+                period: "Phân tranh & Thống nhất",
+                years: "Năm 1527 – 1945",
+                leaders: [
+                    "Hoàng đế Quang Trung (Nguyễn Huệ - Anh hùng áo vải đất Tây Sơn)",
+                    "Gia Long (Nguyễn Ánh - Thống nhất giang sơn về một mối)",
+                    "Minh Mạng (Cải cách hành chính quy mô lớn)"
+                ],
+                battles: [
+                    "Trận Rạch Gầm – Xoài Mút năm 1785 quét sạch quân xiêm.",
+                    "Đại phá 29 vạn quân Thanh mùa xuân năm Kỷ Dậu 1789, tiến công tốc chiến thần tốc của vua Quang Trung.",
+                    "Phong trào Cần Vương kháng chiến chống Pháp oanh liệt cuối thế kỷ XIX."
+                ],
+                cultures: [
+                    "Triều Tây Sơn thực hiện đề cao chữ Nôm và cải cách giáo dục.",
+                    "Xây dựng Kinh đô Huế cổ kính với quần thể di tích hoàng cung tráng lệ.",
+                    "Sưu tầm và hoàn chỉnh các tác phẩm văn học Nôm kinh điển như Truyện Kiều (Nguyễn Du)."
+                ]
+            },
+            {
+                id: "era5",
+                period: "Thời đại hiện đại",
+                years: "Năm 1945 – Nay",
+                leaders: [
+                    "Chủ tịch Hồ Chí Minh (Người khai sinh nước Việt Nam Dân chủ Cộng hòa)",
+                    "Đại tướng Võ Nguyên Giáp (Vị Đại tướng của nhân dân)"
+                ],
+                battles: [
+                    "Cách mạng Tháng Tám năm 1945 thành công vang dội.",
+                    "Chiến dịch Điện Biên Phủ lừng lẫy năm châu chấn động địa cầu năm 1954.",
+                    "Chiến dịch Hồ Chí Minh lịch sử xuân 1975 thống nhất trọn vẹn non sông."
+                ],
+                cultures: [
+                    "Tuyên ngôn Độc lập năm 1945 định hình giá trị tự do bền vững.",
+                    "Nền văn hóa Việt Nam tiên tiến, đậm đà bản sắc dân tộc.",
+                    "Công cuộc Đổi mới từ năm 1986 đưa Việt Nam phát triển kinh tế mạnh mẽ và hội nhập quốc tế sâu rộng."
+                ]
+            }
+        ];
+
+        let selectedEraId = "era1";
+
+        // 1. KHOẢNG CHỜ LƯU TRỮ GHI CHÚ (DEBOUNCE ĐỂ TRÁNH QUÁ TẢI)
+        let saveTimeout;
+        function saveNotes() {
+            const notes = document.getElementById("student-notes").value;
+            localStorage.setItem("history_notes", notes);
+            
+            // Hiển thị trạng thái đã lưu trữ
+            const status = document.getElementById("save-status");
+            status.style.opacity = "1";
+            
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                status.style.opacity = "0";
+            }, 2000);
+        }
+
+        // 2. KHỞI TẠO CÁC MỐC TRÊN TIMELINE VÀ ĐỔ DỮ LIỆU BAN ĐẦU
+        function initTimeline() {
+            const container = document.getElementById("timeline-container");
+            container.innerHTML = "";
+
+            historyData.forEach((era) => {
+                const item = document.createElement("div");
+                item.className = `timeline-item ${era.id === selectedEraId ? 'active' : ''}`;
+                item.setAttribute("onclick", `selectEra('${era.id}')`);
+                item.id = `node-${era.id}`;
+                
+                item.innerHTML = `
+                    <span class="item-year">${era.years.split("–")[0].trim()}</span>
+                    <div class="item-title">${era.period}</div>
+                `;
+                container.appendChild(item);
+            });
+
+            // Hiển thị nội dung của thời kỳ đầu tiên được chọn mặc định
+            updateDetailPanel(selectedEraId);
+
+            // Nạp ghi chú cũ của học sinh từ LocalStorage nếu có
+            const saved = localStorage.getItem("history_notes");
+            const textarea = document.getElementById("student-notes");
+            if (saved !== null) {
+                textarea.value = saved;
+            } else {
+                // Nếu không có LocalStorage nhưng có sẵn văn bản mặc định (trường hợp xuất file)
+                if(textarea.textContent.trim() !== ""){
+                    textarea.value = textarea.textContent;
+                }
+            }
+        }
+
+        // 3. THAY ĐỔI THỜI KỲ KHI BẤM CHỌN
+        function selectEra(eraId) {
+            // Cập nhật trạng thái kích hoạt trên giao diện mốc thời gian
+            document.querySelectorAll(".timeline-item").forEach(item => {
+                item.classList.remove("active");
+            });
+            const selectedNode = document.getElementById(`node-${eraId}`);
+            if (selectedNode) selectedNode.classList.add("active");
+
+            // Cập nhật chi tiết bảng thông tin học tập
+            updateDetailPanel(eraId);
+            selectedEraId = eraId;
+        }
+
+        // 4. KẾT XUẤT THÔNG TIN LÊN BẢNG HIỂN THỊ
+        function updateDetailPanel(eraId) {
+            const data = historyData.find(e => e.id === eraId);
+            if (!data) return;
+
+            document.getElementById("era-title").textContent = data.period;
+            document.getElementById("era-years").textContent = data.years;
+
+            // Đưa danh sách vua
+            const leadersContainer = document.getElementById("era-leaders");
+            leadersContainer.innerHTML = data.leaders.map(item => `<li>${item}</li>`).join('');
+
+            // Đưa danh sách chiến công
+            const battlesContainer = document.getElementById("era-battles");
+            battlesContainer.innerHTML = data.battles.map(item => `<li>${item}</li>`).join('');
+
+            // Đưa danh sách thành tựu văn hóa
+            const culturesContainer = document.getElementById("era-cultures");
+            culturesContainer.innerHTML = data.cultures.map(item => `<li>${item}</li>`).join('');
+        }
+
+        // 5. TÍNH NĂNG TỰ ĐỘNG ĐÓNG GÓI VÀ XUẤT TẬP TIN OFFLINE CÁ NHÂN HÓA
+        function downloadSelf() {
+            // Lấy nội dung ghi chú hiện tại của học sinh
+            const currentNotes = document.getElementById("student-notes").value;
+
+            // Sử dụng DOMParser để sao chép tài liệu hiện tại nhằm giữ nguyên cấu trúc
+            const docString = document.documentElement.outerHTML;
+            const parser = new DOMParser();
+            const docClone = parser.parseFromString(docString, 'text/html');
+
+            // Ghi đè trực tiếp ghi chú của học sinh vào cấu trúc HTML mới
+            // Nhờ đó, file tải về sẽ lưu giữ bền vững ghi chú ngay cả khi đổi máy tính
+            const targetTextarea = docClone.getElementById("student-notes");
+            if (targetTextarea) {
+                targetTextarea.textContent = currentNotes;
+            }
+
+            // Tạo chuỗi HTML hoàn thiện
+            const finalHtml = "<!DOCTYPE html>\n" + docClone.documentElement.outerHTML;
+
+            // Đóng gói và tải tệp về máy người dùng
+            const blob = new Blob([finalHtml], { type: 'text/html' });
+            const downloadUrl = URL.createObjectURL(blob);
+            
+            const tempAnchor = document.createElement('a');
+            tempAnchor.href = downloadUrl;
+            tempAnchor.download = 'Timeline_LichSu_Offline.html';
+            document.body.appendChild(tempAnchor);
+            tempAnchor.click();
+            
+            // Dọn dẹp bộ nhớ tạm
+            document.body.removeChild(tempAnchor);
+            URL.revokeObjectURL(downloadUrl);
+        }
+
+        // Chạy khởi tạo ứng dụng khi trình duyệt tải xong cấu trúc trang
+        window.addEventListener('DOMContentLoaded', initTimeline);
+    </script>
+</body>
+</html>
